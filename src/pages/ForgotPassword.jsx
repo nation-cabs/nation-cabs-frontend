@@ -49,7 +49,7 @@ function ForgotPassword() {
 
                 {message && (
                     <p className="success-message">
-                        {message}
+                        {message + " Please check your email for the reset link."}
                     </p>
                 )}
 
