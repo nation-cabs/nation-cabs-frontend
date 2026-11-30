@@ -195,6 +195,7 @@ function AdminDashboard() {
             <table className="admin-bookings-table">
                 <thead>
                     <tr>
+                        <th>Customer Name</th>
                         <th>Booking</th>
                         <th>Pickup Date & Time</th>
                         <th>Status</th>
@@ -223,8 +224,18 @@ function AdminDashboard() {
 
                         return (
                             <tr key={booking.id}>
-                                <td>
-                                    <div className="admin-booking-route">
+                                    {/* Customer Name */}
+                                    <td>
+                                        <strong>
+                                            {booking.customer_name ||
+                                                `${booking.first_name || ""} ${booking.last_name || ""}`.trim() ||
+                                                "N/A"}
+                                        </strong>
+                                    </td>
+
+                                    {/* Booking Details */}
+                                    <td>
+                                        <div className="admin-booking-route">
                                         <strong>
                                             {booking.pickup_location || "N/A"}
                                         </strong>
@@ -316,7 +327,7 @@ function AdminDashboard() {
 
                     {items.length === 0 && (
                         <tr>
-                            <td colSpan="5" className="admin-empty-state">
+                            <td colSpan="6" className="admin-empty-state">
                                 No bookings found.
                             </td>
                         </tr>
