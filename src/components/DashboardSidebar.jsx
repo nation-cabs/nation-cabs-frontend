@@ -2,11 +2,13 @@ import { useNavigate } from "react-router-dom";
 import {
     FaHome,
     FaCalendarAlt,
+    FaClipboardList,
     FaHistory,
     FaUser,
     FaCog,
     FaSignOutAlt
 } from "react-icons/fa";
+
 
 import "../styles/DashboardSidebar.css";
 
@@ -30,6 +32,11 @@ function DashboardSidebar({
             label: "Upcoming Bookings",
             section: "bookings",
             icon: FaCalendarAlt
+        },
+        {
+            label: "Booking Status",
+            section: "booking-status",
+            icon: FaClipboardList
         },
         {
             label: "Booking History",
