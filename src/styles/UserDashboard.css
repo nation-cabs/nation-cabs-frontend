@@ -1,4 +1,5 @@
 
+
 /* =========================================
    GLOBAL STYLES
 ========================================= */
@@ -10,8 +11,24 @@
     font-family: Arial, Helvetica, sans-serif;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     background: #F5F7FB;
+    overflow-x: hidden;
+}
+
+#root {
+    min-height: 100vh;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
 }
 
 /* =========================================
@@ -20,58 +37,27 @@ body {
 
 .dashboard {
     display: flex;
+    align-items: flex-start;
     min-height: 100vh;
-    background-image: none;
-}
-
-.sidebar {
-    width: 260px;
-    background: #1e14b1;
-    padding: 40px 25px;
-    position: fixed;
-    left: 0;
-    top: 0;
-    bottom: 0;
-}
-
-.sidebar h2 {
-    text-align: center;
-    margin-bottom: 45px;
-    font-size: 28px;
-    font-weight: 700;
-}
-
-.sidebar ul {
-    list-style: none;
-}
-
-.sidebar li {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    padding: 16px;
-    margin-bottom: 12px;
-    border-radius: 10px;
-    cursor: pointer;
-    transition: .3s;
-    font-size: 17px;
-}
-
-.sidebar li:hover {
-    background: rgba(255, 255, 255, .15);
+    width: 100%;
+    background: #F5F7FB;
 }
 
 .dashboard-content {
     flex: 1;
-    margin-left: 260px;
-    padding: 40px;
+    min-width: 0;
+    width: auto;
+    margin-left: 0;
+    padding: 35px;
+    overflow-x: hidden;
 }
 
 .dashboard-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 40px;
+    gap: 20px;
+    margin-bottom: 35px;
 }
 
 .dashboard-header h1 {
@@ -83,6 +69,7 @@ body {
 .dashboard-header p {
     color: #666;
     margin-top: 8px;
+    line-height: 1.5;
 }
 
 /* =========================================
@@ -98,6 +85,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 20px;
 }
 
 .quick-action button {
@@ -122,9 +110,14 @@ body {
 
 .dashboard-grid {
     display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 30px;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 25px;
     margin-bottom: 35px;
+    width: 100%;
+}
+
+.dashboard-grid > * {
+    min-width: 0;
 }
 
 /* =========================================
@@ -136,6 +129,8 @@ body {
     background: #fff;
     border-radius: 18px;
     padding: 30px;
+    width: 100%;
+    min-width: 0;
     box-shadow: 0 8px 25px rgba(0, 0, 0, .08);
 }
 
@@ -153,7 +148,9 @@ body {
     border-left: 2px solid #090cc5;
 }
 
-/* Booking form */
+/* =========================================
+   BOOKING FORM
+========================================= */
 
 .booking-card form {
     display: flex;
@@ -165,6 +162,7 @@ body {
 .booking-card select,
 .booking-card textarea {
     width: 100%;
+    max-width: 100%;
     padding: 15px;
     border: 1px solid #ddd;
     border-radius: 8px;
@@ -174,8 +172,8 @@ body {
 }
 
 .booking-card textarea {
-    resize: none;
-    height: 120px;
+    resize: vertical;
+    min-height: 120px;
 }
 
 .booking-card input:focus,
@@ -217,6 +215,7 @@ body {
 
 .upcoming-bookings {
     width: 100%;
+    min-width: 0;
 }
 
 .upcoming-bookings-header {
@@ -230,8 +229,6 @@ body {
 .upcoming-bookings-header h2 {
     margin-bottom: 0;
 }
-
-/* Refresh button */
 
 .upcoming-bookings .refresh-bookings-button {
     background: #1e14b1;
@@ -248,8 +245,6 @@ body {
     background: #635cd1;
 }
 
-/* List of bookings */
-
 .upcoming-bookings-list {
     display: flex;
     flex-direction: column;
@@ -257,15 +252,15 @@ body {
     margin-top: 20px;
 }
 
-/* Individual booking border/card */
-
 .upcoming-booking-item {
     width: 100%;
+    min-width: 0;
     border: 1px solid #d9dee8;
     border-left: 5px solid #1e14b1;
     border-radius: 10px;
     padding: 20px;
     background: #fff;
+    overflow-wrap: anywhere;
     box-shadow: 0 3px 8px rgba(0, 0, 0, .05);
     transition: box-shadow .2s ease;
 }
@@ -273,8 +268,6 @@ body {
 .upcoming-booking-item:hover {
     box-shadow: 0 5px 14px rgba(0, 0, 0, .10);
 }
-
-/* Booking heading */
 
 .upcoming-booking-top {
     display: flex;
@@ -303,19 +296,20 @@ body {
     text-transform: capitalize;
 }
 
-/* Booking details */
-
 .upcoming-booking-item p {
     margin: 10px 0;
     color: #555;
     line-height: 1.6;
+    overflow-wrap: anywhere;
 }
 
 .upcoming-booking-item strong {
     color: #111827;
 }
 
-/* Payment section */
+/* =========================================
+   PAYMENT SECTION
+========================================= */
 
 .booking-payment-section {
     display: flex;
@@ -327,8 +321,6 @@ body {
     padding-top: 15px;
     border-top: 1px solid #eee;
 }
-
-/* Payment status */
 
 .payment-status {
     display: inline-block;
@@ -348,8 +340,6 @@ body {
     color: #856404;
 }
 
-/* Complete Payment button */
-
 .upcoming-bookings .complete-payment-button {
     background: #7d0606;
     color: #fff;
@@ -367,7 +357,9 @@ body {
     transform: translateY(-2px);
 }
 
-/* Empty bookings */
+/* =========================================
+   EMPTY BOOKINGS AND ERRORS
+========================================= */
 
 .no-upcoming-bookings {
     text-align: center;
@@ -383,8 +375,6 @@ body {
     color: #777;
 }
 
-/* Booking errors */
-
 .booking-error {
     background: #fff0f0;
     border: 1px solid #f1bcbc;
@@ -396,6 +386,10 @@ body {
 /* =========================================
    BOOKING HISTORY TABLE
 ========================================= */
+
+.history {
+    overflow: hidden;
+}
 
 .history table {
     width: 100%;
@@ -418,17 +412,11 @@ body {
     background: #F8F9FC;
 }
 
-/* =========================================
-   SCROLLBAR
-========================================= */
+/* Allow horizontal scrolling for wide tables */
 
-::-webkit-scrollbar {
-    width: 8px;
-}
-
-::-webkit-scrollbar-thumb {
-    background: #ce5353;
-    border-radius: 10px;
+.history,
+.upcoming-bookings {
+    overflow-x: auto;
 }
 
 /* =========================================
@@ -448,10 +436,8 @@ body {
 .stat-card {
     width: 100%;
     min-width: 0;
-    min-height: 0;
     height: 190px;
     padding: 14px 10px;
-    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -467,8 +453,6 @@ body {
     box-shadow: 0 10px 26px rgba(16, 43, 80, .10);
 }
 
-/* Statistics title and icon */
-
 .stat-card-top {
     display: flex;
     align-items: center;
@@ -482,10 +466,8 @@ body {
     font-size: 12px;
     line-height: 1.3;
     font-weight: 600;
-    white-space: nowrap;
+    white-space: normal;
 }
-
-/* Statistics icons */
 
 .stat-icon {
     display: flex;
@@ -499,16 +481,12 @@ body {
     font-weight: 700;
 }
 
-/* Statistics numbers */
-
 .stat-card h2 {
     font-size: 24px !important;
     line-height: 1.2;
     margin: 6px 0;
     color: #1e14b1;
 }
-
-/* Statistics descriptions */
 
 .stats .stat-card .stat-description {
     font-size: 13px !important;
@@ -518,15 +496,9 @@ body {
     margin: 0;
     padding: 0 4px;
     width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-    white-space: normal;
     overflow-wrap: break-word;
-    word-break: normal;
     color: #887ea3;
 }
-
-/* Statistics card colours */
 
 .stat-card.upcoming {
     border-left: 4px solid #3478f6;
@@ -565,138 +537,121 @@ body {
 }
 
 /* =========================================
-   RESPONSIVE DESIGN
+   TABLET RESPONSIVENESS
 ========================================= */
 
-/* Tablets and smaller laptops */
-
 @media (max-width: 1100px) {
+
     .dashboard-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 16px;
-    }
-}
-
-/* Smaller screens */
-
-@media (max-width: 900px) {
-    .sidebar {
-        width: 220px;
     }
 
     .dashboard-content {
-        margin-left: 220px;
-        padding: 30px;
-    }
-
-    .dashboard-header h1 {
-        font-size: 28px;
-    }
-}
-
-/* Mobile and tablets */
-
-@media (max-width: 768px) {
-    .dashboard {
-        flex-direction: column;
-    }
-
-    .sidebar {
-        position: relative;
-        width: 100%;
-        height: auto;
         padding: 25px;
     }
+}
 
-    .sidebar h2 {
-        margin-bottom: 25px;
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 768px) {
+
+    .dashboard {
+        display: block;
+        width: 100%;
+        min-height: 100vh;
     }
 
-    .sidebar ul {
-        display: flex;
-        overflow-x: auto;
-        gap: 15px;
-        padding-bottom: 10px;
-    }
-
-    .sidebar li {
-        white-space: nowrap;
-        margin: 0;
-    }
+    /*
+       Mobile sidebar positioning is controlled
+       by DashboardSidebar.css.
+       Do not override sidebar positioning here.
+    */
 
     .dashboard-content {
+        display: block;
+        width: 100%;
+        min-width: 0;
         margin-left: 0;
-        padding: 20px;
+        padding: 80px 18px 25px;
+        overflow-x: hidden;
+        scroll-margin-top: 15px;
     }
 
     .dashboard-header {
         flex-direction: column;
         align-items: flex-start;
         gap: 10px;
+        margin-bottom: 25px;
     }
 
     .dashboard-header h1 {
-        font-size: 26px;
+        font-size: 27px;
+    }
+
+    .dashboard-header p {
+        font-size: 14px;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
     }
 
     .quick-action {
         flex-direction: column;
-        gap: 20px;
         text-align: center;
+        padding: 25px 18px;
+        gap: 18px;
     }
-}
 
-/* Small mobile screens */
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin: 20px 0;
+    }
 
-@media (max-width: 480px) {
+    .stat-card {
+        height: auto;
+        min-height: 145px;
+        padding: 16px 12px;
+    }
+
+    .stat-title {
+        font-size: 12px;
+    }
+
+    .stat-card h2 {
+        font-size: 25px !important;
+    }
+
     .booking-card,
     .history {
         padding: 20px;
+        border-radius: 14px;
     }
 
     .booking-card h2,
     .history h2 {
-        font-size: 22px;
+        font-size: 21px;
+        margin-bottom: 20px;
+    }
+
+    .booking-card input,
+    .booking-card select,
+    .booking-card textarea {
+        font-size: 16px;
+        padding: 13px;
     }
 
     .booking-card button {
         width: 100%;
-    }
-
-    .stats {
-        grid-template-columns: 1fr;
-        gap: 12px;
-        margin: 22px 0;
-    }
-
-    .stat-card {
-        min-width: 0;
-        padding: 18px 14px;
-        min-height: 145px;
-        height: auto;
-        border-radius: 12px;
-    }
-
-    .stat-title {
-        font-size: 13px;
-    }
-
-    .stat-icon {
-        width: 34px;
-        height: 34px;
-        font-size: 18px;
-    }
-
-    .stat-card h2 {
-        font-size: 28px !important;
-    }
-
-    .stat-description {
-        font-size: 13px;
+        min-height: 48px;
     }
 
     .upcoming-bookings-header {
@@ -715,6 +670,77 @@ body {
 
     .upcoming-bookings .complete-payment-button {
         width: 100%;
+        min-height: 45px;
+    }
+
+    .history table {
+        min-width: 600px;
     }
 }
 
+/* =========================================
+   SMALL CELL PHONES
+========================================= */
+
+@media (max-width: 480px) {
+
+    .dashboard-content {
+        padding: 76px 12px 20px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 24px;
+    }
+
+    .stats {
+        gap: 9px;
+    }
+
+    .stat-card {
+        min-height: 135px;
+        padding: 13px 9px;
+    }
+
+    .stat-card-top {
+        gap: 5px;
+    }
+
+    .stat-title {
+        font-size: 11px;
+    }
+
+    .stat-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+    }
+
+    .stat-card h2 {
+        font-size: 23px !important;
+    }
+
+    .stats .stat-card .stat-description {
+        font-size: 11px !important;
+    }
+
+    .booking-card,
+    .history {
+        padding: 16px;
+    }
+
+    .upcoming-booking-item {
+        padding: 13px;
+    }
+
+    .booking-date {
+        font-size: 14px;
+    }
+
+    .booking-status {
+        font-size: 11px;
+    }
+
+    .quick-action {
+        padding: 22px 15px;
+    }
+}
