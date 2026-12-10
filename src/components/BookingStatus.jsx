@@ -1,75 +1,10 @@
 
-import { useCallback, useEffect, useState } from "react";
+
+import React, { useCallback, useEffect, useState } from "react";
 import { getBookings } from "../services/bookingService";
-import "../styles/UserDashboard.css";
+import "../styles/BookingStatus.css";
 
-function BookingStatus({ refreshKey = 0 }) {
-    const [bookings, setBookings] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-
-    const fetchBookings = useCallback(async () => {
-        setLoading(true);
-        setError("");
-
-        try {
-            const response = await getBookings();
-
-            const allBookings = Array.isArray(response)
-                ? response
-                : response?.bookings ??
-                  response?.data?.bookings ??
-                  response?.data ??
-                  [];
-
-            if (!Array.isArray(allBookings)) {
-                throw new Error("Invalid bookings response.");
-            }
-
-            const sortedBookings = [...allBookings].sort(
-                (a, b) =>
-                    new Date(b.created_at || b.pickup_datetime) -
-                    new Date(a.created_at || a.pickup_datetime)
-            );
-
-            setBookings(sortedBookings);
-
-        } catch (err) {
-            console.error("Booking status error:", err);
-
-            setError(
-                err.response?.data?.message ||
-                err.message ||
-                "Unable to retrieve booking statuses."
-            );
-        } finally {
-            setLoading(false);
-        }
-    }, []);
-
-    useEffect(() => {
-        fetchBookings();
-    }, [fetchBookings, refreshKey]);
-
-    const normalizeStatus = (status) =>
-        String(status || "pending")
-            .trim()
-            .toLowerCase()
-            .replace(/[\s-]+/g, "_");
-
-    const statusLabels = {
-    pending: "Pending",
-    "payment completed": "Payment Completed",
-    confirmed: "Confirmed",
-    "driver assigned": "Driver Assigned",
-    accepted: "Driver Accepted",
-    "in progress": "Ride In Progress",
-    completed: "Completed",
-    cancelled: "Cancelled"
-};
-{
-
-    const progressSteps = [
+const statusSteps = [
     "Booking Submitted",
     "Payment Completed",
     "Booking Confirmed",
@@ -77,262 +12,248 @@ function BookingStatus({ refreshKey = 0 }) {
     "Driver Accepted",
     "Ride In Progress",
     "Ride Completed"
-]};
+];
 
-    const getProgressStep = (status) => {
-    const normalized = String(status || "")
-        .trim()
-        .toLowerCase();
-
-    const steps = {
-        pending: 0,
-        "payment completed": 1,
-        confirmed: 2,
-        "driver assigned": 3,
-        accepted: 4,
-        "in progress": 5,
-        completed: 6
-    };
-
-    return steps[normalized] ?? -1;
+const statusProgress = {
+    "pending": 0,
+    "payment completed": 1,
+    "confirmed": 2,
+    "driver assigned": 3,
+    "accepted": 4,
+    "in progress": 5,
+    "completed": 6
 };
 
-    const getStatusClass = (status) => {
-        const normalized = normalizeStatus(status);
+const getStatus = (booking) =>
+    String(booking.booking_status || "Pending").trim();
 
-        if (normalized === "completed") return "completed";
-        if (normalized === "cancelled") return "cancelled";
-        if (normalized === "rejected") return "rejected";
-        if (normalized === "pending") return "pending";
+const getStatusClass = (status) => {
+    const normalized = status.toLowerCase();
 
-        return "approved";
-    };
+    if (normalized === "completed") return "completed";
+    if (normalized === "cancelled") return "cancelled";
+    if (normalized === "pending") return "pending";
 
-        getProgressStep = (status) => {
-        const normalizeStatus = (status) => String(status || "pending")
-        .trim()
-        .toLowerCase();
+    return "active";
+};
 
-        const steps = {
-            pending: 0,
-            approved: 1,
-            confirmed: 1,
-            driver_assigned: 2,
-            assigned: 2,
-            in_progress: 3,
-            completed: 4
-        };
+const formatDate = (date) => {
+    if (!date) return "Not available";
 
-        return steps[normalized] ?? -1;
-    };
+    const parsedDate = new Date(date);
 
-    const progressSteps = [
-        "Booking Submitted",
-        "Booking Approved",
-        "Driver Assigned",
-        "Ride In Progress",
-        "Ride Completed"
-    ];
-
-    const formatDate = (value) => {
-        if (!value) return "Not available";
-
-        const date = new Date(value);
-
-        if (Number.isNaN(date.getTime())) {
-            return "Not available";
-        }
-
-        return date.toLocaleDateString("en-ZA", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric"
-        });
-    };
-
-    const getDriverName = (booking) => {
-    if (!booking.driver_first_name) {
-        return "";
+    if (Number.isNaN(parsedDate.getTime())) {
+        return date;
     }
 
-    return `${booking.driver_first_name} ${
-        booking.driver_last_name || ""
-    }`.trim();
+    return parsedDate.toLocaleString("en-ZA", {
+        dateStyle: "medium",
+        timeStyle: "short"
+    });
 };
+
+const BookingStatus = ({ refreshKey = 0 }) => {
+    const [bookings, setBookings] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    const fetchBookings = useCallback(async (initial = false) => {
+    try {
+        if (initial) setLoading(true);
+
+        const response = await getBookings();
+
+        console.log("BOOKING STATUS RESPONSE:", response);
+
+        const bookingList = response?.bookings || [];
+
+        console.log("BOOKINGS FOUND:", bookingList);
+
+        setBookings(bookingList);
+        setError("");
+
+    } catch (err) {
+        console.error("BOOKING STATUS FETCH ERROR:", err);
+        setError("Unable to retrieve your bookings.");
+    } finally {
+        if (initial) setLoading(false);
+    }
+    }, []);
+
+
+    useEffect(() => {
+        fetchBookings(true);
+
+        const interval = setInterval(() => {
+            fetchBookings(false);
+        }, 15000);
+
+        return () => clearInterval(interval);
+    }, [fetchBookings, refreshKey]);
+
+    if (loading) {
+        return (
+            <div className="booking-status-page">
+                <p>Loading your booking statuses...</p>
+            </div>
+        );
+    }
 
     return (
         <div className="booking-status-page">
-
-            <div className="booking-status-header">
+            <div className="booking-status-heading">
                 <div>
                     <h2>Booking Status</h2>
-                    <p>Track the progress of your rides.</p>
+                    <p>Track your bookings and driver updates.</p>
                 </div>
 
                 <button
-                    type="button"
-                    className="refresh-bookings-button"
-                    onClick={fetchBookings}
-                    disabled={loading}
+                    className="status-refresh-btn"
+                    onClick={() => fetchBookings(false)}
                 >
-                    {loading ? "Loading..." : "Refresh"}
+                    Refresh
                 </button>
             </div>
 
-            {loading && (
-                <p role="status">Loading booking statuses...</p>
-            )}
+            {error && <div className="status-error">{error}</div>}
 
-            {!loading && error && (
-                <div className="booking-error" role="alert">
-                    <p>{error}</p>
-
-                    <button onClick={fetchBookings}>
-                        Try Again
-                    </button>
-                </div>
-            )}
-
-            {!loading && !error && bookings.length === 0 && (
-                <div className="no-upcoming-bookings">
+            {bookings.length === 0 ? (
+                <div className="no-status-bookings">
                     <h3>No bookings found</h3>
-                    <p>Your booking progress will appear here.</p>
+                    <p>Your booking updates will appear here.</p>
                 </div>
-            )}
-
-            {!loading && !error && bookings.length > 0 && (
+            ) : (
                 <div className="booking-status-list">
-
                     {bookings.map((booking) => {
-                        const status = normalizeStatus(
-                            booking.booking_status
-                        );
+                        const status = getStatus(booking);
+                        const normalizedStatus = status.toLowerCase();
+                        const isCancelled = normalizedStatus === "cancelled";
+                        const canCancel = [
+                            "pending",
+                            "confirmed",
+                            "driver assigned"
+                        ].includes(normalizedStatus);
 
-                        const currentStep = getProgressStep(status);
+                        const currentStep =
+                            statusProgress[normalizedStatus] ?? 0;
 
-                        const isCancelled =
-                            status === "cancelled" ||
-                            status === "rejected";
+                        {canCancel && (
+                            <button
+                                className="cancel-booking-btn"
+                                onClick={() => handleCancelBooking(booking.id)}
+                            >
+                                Cancel Booking
+                            </button>
+                        )}
 
-                        const driverName = getDriverName(booking);
+                        const driverName = [
+                            booking.driver_first_name,
+                            booking.driver_last_name
+                        ].filter(Boolean).join(" ");
 
                         return (
-                            <article
+                            <div
                                 className="booking-status-card"
-                                key={booking.id || booking.booking_id}
+                                key={booking.id}
                             >
-
                                 <div className="booking-status-card-header">
-
                                     <div>
                                         <h3>
-                                            Booking #
-                                            {booking.booking_id || booking.id}
+                                            Booking #{String(booking.id).slice(0, 8)}
                                         </h3>
-
-                                        <span>
-                                            Pickup date:{" "}
-                                            {formatDate(
-                                                booking.pickup_datetime
-                                            )}
-                                        </span>
+                                        <p>
+                                            Booked on: {formatDate(booking.created_at)}
+                                        </p>
                                     </div>
 
-                                    <span
-                                        className={`status-badge ${getStatusClass(status)}`}
-                                    >
-                                        {statusLabels[status] ||
-                                            booking.booking_status ||
-                                            "Pending"}
+                                    <span className={`status-badge ${getStatusClass(status)}`}>
+                                        {status}
                                     </span>
-
                                 </div>
 
                                 <div className="booking-route-details">
-                                    <p>
-                                        <strong>Pickup:</strong>{" "}
-                                        {booking.pickup_location}
-                                    </p>
+                                    <div>
+                                        <span>Pickup location</span>
+                                        <strong>{booking.pickup_location}</strong>
+                                    </div>
 
-                                    <p>
-                                        <strong>Destination:</strong>{" "}
-                                        {booking.dropoff_location}
-                                    </p>
+                                    <div>
+                                        <span>Drop-off location</span>
+                                        <strong>{booking.dropoff_location}</strong>
+                                    </div>
 
-                                    <p>
-                                        <strong>Vehicle:</strong>{" "}
-                                        {booking.vehicle_type}
-                                    </p>
+                                    <div>
+                                        <span>Pickup date and time</span>
+                                        <strong>{formatDate(booking.pickup_datetime)}</strong>
+                                    </div>
 
-                                    <p>
-                                        <strong>Passengers:</strong>{" "}
-                                        {booking.passengers}
-                                    </p>
-
-                                    {driverName && (
-                                        <p>
-                                            <strong>Assigned Driver:</strong>{" "}
-                                            {driverName}
-                                        </p>
-                                    )}
+                                    <div>
+                                        <span>Vehicle type</span>
+                                        <strong>{booking.vehicle_type || "Not specified"}</strong>
+                                    </div>
                                 </div>
 
                                 {isCancelled ? (
-                                    <div className="booking-final-status">
-                                        <strong>
-                                            {statusLabels[status]}
-                                        </strong>
-
-                                        <p>
-                                            {status === "cancelled"
-                                                ? "This booking has been cancelled."
-                                                : "This booking was not approved."}
-                                        </p>
+                                    <div className="cancelled-message">
+                                        This booking has been cancelled.
                                     </div>
                                 ) : (
                                     <div className="booking-progress">
+                                        <h4>Booking progress</h4>
 
-                                        <h4>Booking Progress</h4>
+                                        <div className="progress-steps">
+                                            {statusSteps.map((step, index) => {
+                                                const completed = index <= currentStep;
 
-                                        <div className="booking-progress-steps">
-
-                                            {progressSteps.map(
-                                                (step, index) => (
+                                                return (
                                                     <div
+                                                        className={`progress-step ${completed ? "completed-step" : ""} ${index === currentStep ? "current-step" : ""}`}
                                                         key={step}
-                                                        className={`progress-step ${
-                                                            index <= currentStep
-                                                                ? "completed-step"
-                                                                : ""
-                                                        }`}
                                                     >
-                                                        <span className="progress-circle">
-                                                            {index < currentStep
-                                                                ? "✓"
-                                                                : index + 1}
-                                                        </span>
+                                                        <div className="progress-circle">
+                                                            {completed ? "✓" : index + 1}
+                                                        </div>
 
-                                                        <span className="progress-label">
-                                                            {step}
-                                                        </span>
+                                                        <span>{step}</span>
                                                     </div>
-                                                )
-                                            )}
-
+                                                );
+                                            })}
                                         </div>
-
                                     </div>
                                 )}
 
-                            </article>
+                                {booking.driver_first_name && (
+                                    <div className="assigned-driver">
+                                        <h4>Assigned Driver</h4>
+
+                                        <p>
+                                            <strong>Name:</strong>{" "}
+                                            {driverName || "Not available"}
+                                        </p>
+
+                                        <p>
+                                            <strong>Phone:</strong>{" "}
+                                            {booking.driver_phone || "Not available"}
+                                        </p>
+
+                                        <p>
+                                            <strong>Vehicle:</strong>{" "}
+                                            {booking.driver_vehicle_type || "Not available"}
+                                        </p>
+
+                                        <p>
+                                            <strong>Registration:</strong>{" "}
+                                            {booking.driver_registration_number || "Not available"}
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
                         );
                     })}
-
                 </div>
             )}
-
         </div>
     );
-}
+};
 
 export default BookingStatus;
