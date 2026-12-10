@@ -1,5 +1,5 @@
-
 import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { getBookings } from "../services/bookingService";
 import "../styles/UserDashboard.css";
 
@@ -8,6 +8,8 @@ function UpcomingBooking({ refreshKey = 0 }) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
+    const navigate = useNavigate();
+
     const fetchBookings = useCallback(async () => {
         setLoading(true);
         setError("");
@@ -15,7 +17,6 @@ function UpcomingBooking({ refreshKey = 0 }) {
         try {
             const response = await getBookings();
 
-            // Support either an array or a wrapped API response.
             const allBookings = Array.isArray(response)
                 ? response
                 : response?.bookings ??
@@ -35,12 +36,18 @@ function UpcomingBooking({ refreshKey = 0 }) {
                         booking.pickup_datetime
                     );
 
-                    const status = String(
+                    const bookingStatus = String(
                         booking.booking_status ?? ""
                     ).trim().toLowerCase();
 
+                    const activeStatuses = [
+                        "pending",
+                        "confirmed",
+                        "driver assigned"
+                    ];
+
                     return (
-                        status === "pending" &&
+                        activeStatuses.includes(bookingStatus) &&
                         !Number.isNaN(pickupDate.getTime()) &&
                         pickupDate >= now
                     );
@@ -52,17 +59,16 @@ function UpcomingBooking({ refreshKey = 0 }) {
                 );
 
             setBookings(upcoming);
+
         } catch (err) {
-            console.error(
-                "Failed to fetch upcoming bookings:",
-                err
-            );
+            console.error("Failed to fetch upcoming bookings:", err);
 
             setError(
                 err.response?.data?.message ||
                 err.message ||
                 "Unable to load your upcoming bookings."
             );
+
         } finally {
             setLoading(false);
         }
@@ -86,8 +92,40 @@ function UpcomingBooking({ refreshKey = 0 }) {
             hour12: false,
         });
 
+    const formatFare = (amount) =>
+        Number(amount || 0).toLocaleString("en-ZA", {
+            style: "currency",
+            currency: "ZAR",
+        });
+
+    // Only successfully completed payments count as Paid
+    const isPaid = (status) => {
+        const paymentStatus = String(status ?? "")
+            .trim()
+            .toLowerCase();
+
+        return [
+            "paid",
+            "complete",
+            "completed",
+            "payment completed"
+        ].includes(paymentStatus);
+    };
+
+    const handlePayment = (booking) => {
+        const bookingId = booking.id ?? booking.booking_id;
+
+        if (!bookingId) {
+            setError("Booking reference is missing.");
+            return;
+        }
+
+        navigate(`/checkout/${encodeURIComponent(bookingId)}`);
+    };
+
     return (
         <div className="booking-card upcoming-bookings">
+
             <div className="upcoming-bookings-header">
                 <h2>Upcoming Bookings</h2>
 
@@ -102,9 +140,7 @@ function UpcomingBooking({ refreshKey = 0 }) {
             </div>
 
             {loading && (
-                <p role="status">
-                    Loading your bookings...
-                </p>
+                <p role="status">Loading your bookings...</p>
             )}
 
             {!loading && error && (
@@ -122,69 +158,113 @@ function UpcomingBooking({ refreshKey = 0 }) {
 
             {!loading && !error && bookings.length === 0 && (
                 <div className="no-upcoming-bookings">
-                    <p className="upcoming-empty-icon"></p>
-
-                    <h3>No pending upcoming bookings</h3>
+                    <h3>No upcoming bookings</h3>
 
                     <p>
-                        Your upcoming bookings with Pending status
-                        will appear here.
+                        Your future bookings will appear here.
                     </p>
                 </div>
             )}
 
             {!loading && !error && bookings.length > 0 && (
                 <div className="upcoming-bookings-list">
-                    {bookings.map((booking) => (
-                        <article
-                            className="upcoming-booking-item"
-                            key={
-                                booking.id ??
-                                booking.booking_id
-                            }
-                        >
-                            <div className="upcoming-booking-top">
-                                <span className="booking-date">
-                                    {formatDate(
-                                        booking.pickup_datetime
+
+                    {bookings.map((booking) => {
+                        const paid = isPaid(booking.payment_status);
+
+                        const bookingStatus = String(
+                            booking.booking_status ?? ""
+                        ).trim().toLowerCase();
+
+                        const canPay =
+                            !paid &&
+                            ![
+                                "cancelled",
+                                "completed",
+                                "in progress"
+                            ].includes(bookingStatus) &&
+                            new Date(booking.pickup_datetime) > new Date();
+
+                        return (
+                            <article
+                                className="upcoming-booking-item"
+                                key={booking.id ?? booking.booking_id}
+                            >
+                                <div className="upcoming-booking-top">
+
+                                    <span className="booking-date">
+                                        {formatDate(booking.pickup_datetime)}
+                                    </span>
+
+                                    <span className="booking-status">
+                                        {booking.booking_status}
+                                    </span>
+
+                                </div>
+
+                                <p>
+                                    <strong>Time:</strong>{" "}
+                                    {formatTime(booking.pickup_datetime)}
+                                </p>
+
+                                <p>
+                                    <strong>Pickup:</strong>{" "}
+                                    {booking.pickup_location}
+                                </p>
+
+                                <p>
+                                    <strong>Destination:</strong>{" "}
+                                    {booking.dropoff_location}
+                                </p>
+
+                                <p>
+                                    <strong>Passengers:</strong>{" "}
+                                    {booking.passengers}
+                                </p>
+
+                                <p>
+                                    <strong>Vehicle:</strong>{" "}
+                                    {booking.vehicle_type}
+                                </p>
+
+                                <p>
+                                    <strong>Total Fare:</strong>{" "}
+                                    {formatFare(booking.total_fare)}
+                                </p>
+
+                                <div className="booking-payment-section">
+
+                                    <span
+                                        className={
+                                            paid
+                                                ? "payment-status paid"
+                                                : "payment-status unpaid"
+                                        }
+                                    >
+                                        {paid ? "Paid" : "Unpaid"}
+                                    </span>
+
+                                    {canPay && (
+                                        <button
+                                            type="button"
+                                            className="complete-payment-button"
+                                            onClick={() =>
+                                                handlePayment(booking)
+                                            }
+                                        >
+                                            Complete Payment
+                                        </button>
                                     )}
-                                </span>
 
-                                <span className="booking-status">
-                                    {booking.booking_status}
-                                </span>
-                            </div>
+                                </div>
 
-                            <p>
-                                <strong>Time:</strong>{" "}
-                                {formatTime(
-                                    booking.pickup_datetime
-                                )}
-                            </p>
+                            </article>
+                        );
+                    })}
 
-                            <p>
-                                <strong>Pickup:</strong>{" "}
-                                {booking.pickup_location}
-                            </p>
-
-                            <p>
-                                <strong>Destination:</strong>{" "}
-                                {booking.dropoff_location}
-                            </p>
-
-                            <p>
-                                <strong>Passengers:</strong>{" "}
-                                {booking.passengers}
-                            </p>
-
-                            <p>
-                                <strong>Vehicle:</strong>{" "}
-                                {booking.vehicle_type}
-                            </p>
-                        </article>
-                    ))}
                 </div>
             )}
+
         </div>
     );
 }
